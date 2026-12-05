@@ -1,0 +1,5 @@
+Timestamp: 2026-12-04T21:53:48.643306
+Source files: ['results/m2\\raw_baselines.csv', 'results/m2\\raw_seal.csv', 'results/m2\\raw_tuning.csv']
+Total raw rows: 764
+Leak check note: Model/config selection uses split=valid only; final evaluation uses split=test.
+Limitation note: PubMed SEAL has no completed test runs in raw_seal.csv due to subgraph/hard-negative compute budget.
