@@ -1,0 +1,18 @@
+% Owner: C
+\section{Introduction}
+Link prediction asks which missing connections are likely to exist in a network. It underlies friend and product recommendation, citation suggestion and the discovery of drug--drug interactions~\cite{libennowell2007,lu2011survey}. For decades the standard tools were simple heuristics such as Common Neighbours (CN) and Adamic--Adar (AA)~\cite{adamic2003}, which score a pair of nodes by how much their neighbourhoods overlap. Graph neural networks (GNNs) learn node or pair representations from the graph structure and node features, and a large body of work reports that they beat these heuristics by a wide margin~\cite{kipf2016vgae,zhang2018seal}.
+
+Li et al.~\cite{li2023heart} questioned how these comparisons are made. They found that heuristic baselines are often reported below their real level, that data splits and metrics differ between papers, and that the negative test pairs are usually sampled uniformly at random. Random pairs in a sparse graph rarely share a neighbour, so almost any method can reject them; this inflates the reported performance of all models and hides their differences. They proposed HeaRT, an evaluation setting in which each positive test edge is ranked against its own set of hard negatives that share neighbourhood structure with it.
+
+The course topic asks \emph{when do GNNs really win?} We make this concrete with the following research question:
+\begin{quote}
+\emph{When shifting from standard random (easy) negatives to HeaRT's hard negatives, why does the ranking performance of node-embedding models (GAE, VGAE) drop sharply on link prediction benchmarks, whereas subgraph- and neighbourhood-based approaches (SEAL, Common Neighbors, Adamic--Adar) remain comparatively more resilient across datasets and random seeds?}
+\end{quote}
+We answer it in three steps, which correspond to the three milestones of the project:
+\begin{enumerate}
+  \item \textbf{Reproduce.} We reproduce GAE and VGAE~\cite{kipf2016vgae} on Cora, CiteSeer and PubMed with the official PyTorch Geometric code~\cite{fey2019pyg}, and compare them with CN and AA on exactly the same held-out edges.
+  \item \textbf{Improve.} We move every model to one fixed split with a shared evaluator, add the subgraph-based GNN SEAL~\cite{zhang2018seal}, tune all models with the same budget on the validation edges, and evaluate them on both random (``easy'') and HeaRT (``hard'') negatives.
+  \item \textbf{Contribute.} We measure how much each model degrades from easy to hard negatives, analyse on which kinds of node pairs GNNs win or lose, and test whether a combination of a heuristic and a GNN beats both.
+\end{enumerate}
+
+Our main findings are: (i)~on easy negatives GAE and VGAE beat the heuristics by 18--32 AUC points, reproducing the original results; (ii)~on hard negatives the ranking reverses on Cora and CiteSeer: GAE and VGAE lose 64--84\% of their MRR, more than CN and AA (53--70\%) and SEAL (50--58\%), and AA becomes the best model; (iii)~the resilience is not universal: on PubMed every model loses about 80\% of its MRR, and measured by AUC SEAL degrades the most; (iv)~the difference comes from pairs that share neighbours: there the heuristics rank the true link far higher than GAE, while for pairs without shared neighbours, the majority of test edges, every model performs poorly; (v)~a simple fusion of GAE and CN, weighted on the validation edges, beats both of its parts on all three datasets.

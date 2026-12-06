@@ -1,0 +1,18 @@
+% Owner: C (to be finalised after B's analysis)
+\section{Discussion}
+
+\textbf{Why do node-embedding models degrade most?} A random pair of nodes in a sparse citation graph almost never shares a neighbour or lies in the same region of the graph, so it is easy to reject for any model that captures proximity. GAE's high AUC on easy negatives therefore mostly measures whether two nodes are \emph{close at all}. HeaRT's negatives are close to the positive by construction, so the model must decide which of many nearby nodes is the true endpoint. GAE embeds each node independently of the pair being scored, and the inner product of two smooth GCN embeddings cannot count how many neighbours two nodes share~\cite{zhang2021labeling}; nearby negatives receive similar scores to the positive. CN and AA measure exactly this overlap, which is why they gain relative to GAE when the negatives become harder. The per-edge analysis (Fig.~\ref{fig:cn}) supports this: the gap between AA and GAE is largest exactly for pairs with shared neighbours.
+
+\textbf{Why does SEAL help?} SEAL labels every node in the enclosing subgraph by its distances to the two endpoints, so it can learn neighbourhood-overlap patterns that include, but are not limited to, common neighbours. This matches its large gain over GAE in the HeaRT setting. That it still does not beat AA suggests that, with our short training (15 epochs) and 1-hop subgraphs, it has not learned much beyond the overlap signal that AA computes directly. Its seed-to-seed instability (Section~\ref{sec:analysis}) also shows that a single run is not enough to rank it against the heuristics.
+
+\textbf{What this means for evaluation.} The choice of negatives changed not only the size of the gap between models but its sign. A model selected on random negatives (GAE) would be the worst choice on hard negatives on Cora. This supports the call of Li et al.~\cite{li2023heart} to evaluate link predictors with realistic negatives and with properly tuned heuristic baselines.
+
+\subsection{Limitations}
+\begin{itemize}
+  \item \textbf{One split.} All Milestone~2--3 results use HeaRT's single fixed split; the standard deviations reflect seed-to-seed variation only.
+  \item \textbf{Small tuning budget.} Six configurations per model is small. The GAE/VGAE grid fixed weight decay at $10^{-4}$, and SEAL used only 1-hop subgraphs and 15 epochs; the original SEAL uses 2 hops.
+  \item \textbf{SEAL on PubMed and in the per-edge analysis.} SEAL scores every candidate by its own subgraph (2.2 million for the PubMed test set); the PubMed run did not complete within our compute budget, and SEAL is not part of the per-edge analysis or the fusion.
+  \item \textbf{Heuristics and fusion.} Only parameter-free heuristics (CN, AA) were used, so equal tuning applies to the trainable models. The fusion weight $\alpha$ was chosen on a grid with step 0.05 and always hit the smallest non-zero value, so a finer grid might do slightly better.
+  \item \textbf{Hard negatives are heuristic-based.} HeaRT generates its negatives with heuristic scores, which may favour or disfavour neighbourhood methods in ways a real application would not.
+  \item \textbf{Datasets.} Three small, homophilous citation graphs; results may differ on larger or non-citation graphs such as the OGB link-prediction benchmarks~\cite{hu2020ogb}.
+\end{itemize}

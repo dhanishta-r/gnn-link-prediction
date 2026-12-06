@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\caption{Milestone~1: reproduction on random splits (10 runs, random negatives). Paper values from~\cite{kipf2016vgae}.}
+\label{tab:reproduction}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llccc}
+\toprule
+Dataset & Model & AUC (\%) & AP (\%) & Paper AUC / AP \\
+\midrule
+\multirow{4}{*}{Cora} & CN & 71.92\,$\pm$\,0.92 & 71.69\,$\pm$\,0.98 & -- \\
+ & AA & 71.98\,$\pm$\,0.93 & 72.01\,$\pm$\,0.97 & -- \\
+ & GAE & 90.69\,$\pm$\,0.93 & 91.25\,$\pm$\,1.13 & 91.0 / 92.0 \\
+ & VGAE & 89.05\,$\pm$\,1.08 & 89.48\,$\pm$\,0.92 & 91.4 / 92.6 \\
+\midrule
+\multirow{4}{*}{CiteSeer} & CN & 66.49\,$\pm$\,0.92 & 66.42\,$\pm$\,0.97 & -- \\
+ & AA & 66.50\,$\pm$\,0.91 & 66.50\,$\pm$\,0.87 & -- \\
+ & GAE & 88.82\,$\pm$\,1.12 & 89.63\,$\pm$\,1.30 & 89.5 / 89.9 \\
+ & VGAE & 86.61\,$\pm$\,1.67 & 87.25\,$\pm$\,1.87 & 90.8 / 92.0 \\
+\midrule
+\multirow{4}{*}{PubMed} & CN & 64.29\,$\pm$\,0.38 & 64.25\,$\pm$\,0.38 & -- \\
+ & AA & 64.29\,$\pm$\,0.38 & 64.29\,$\pm$\,0.40 & -- \\
+ & GAE & 96.60\,$\pm$\,0.18 & 96.68\,$\pm$\,0.20 & 96.4 / 96.5 \\
+ & VGAE & 95.08\,$\pm$\,0.59 & 95.21\,$\pm$\,0.53 & 94.4 / 94.7 \\
+\bottomrule
+\end{tabular}
+\end{table}

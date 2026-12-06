@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Degradation from easy to HeaRT negatives on the test edges: relative drop of MRR and AUC, $100\cdot(\text{easy}-\text{hard})/\text{easy}$ (\%). Lower means more resilient.}
+\label{tab:drop}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc|ccc}
+\toprule
+ & \multicolumn{3}{c|}{MRR drop (\%)} & \multicolumn{3}{c}{AUC drop (\%)} \\
+Model & Cora & CiteSeer & PubMed & Cora & CiteSeer & PubMed \\
+\midrule
+CN   & 53.4 & 70.3 & 83.8 & 6.4 & 4.6 & 21.1 \\
+AA   & 62.6 & 63.2 & 84.2 & 5.6 & 4.0 & 20.5 \\
+GAE  & 63.8 & 79.4 & 79.9 & 7.9 & 6.6 & 20.6 \\
+VGAE & 70.0 & 84.1 & 78.6 & 8.3 & 7.2 & 21.4 \\
+SEAL & 49.9 & 57.5 & --   & 11.4 & 10.8 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

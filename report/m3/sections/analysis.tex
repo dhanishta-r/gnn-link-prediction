@@ -1,0 +1,38 @@
+% Analysis by B (src/analysis_m3.py, results/m3/analysis/), integrated by C.
+\section{Error Analysis}\label{sec:analysis}
+To explain the differences in Table~\ref{tab:drop}, we re-trained CN, AA, GAE and VGAE with the same code and settings (5 seeds), stored the score of every test candidate, and analysed the rank of each true link among its 500 hard negatives. The re-run reproduces the earlier results: CN and AA match exactly and GAE/VGAE agree within seed noise. SEAL is not included in this per-edge analysis because re-scoring every candidate subgraph was too expensive.
+
+\subsection{Where do GNNs win and lose?}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig3_cn_buckets.pdf}
+  \caption{HeaRT MRR on the test edges, grouped by the number of common neighbours (CN) of the true pair in the training graph (mean\,$\pm$\,std over seeds). The share of test edges in each group is given under the axis.}
+  \label{fig:cn}
+\end{figure*}
+Fig.~\ref{fig:cn} groups the test edges by how many neighbours the two endpoints share in the training graph. Two groups behave very differently:
+\begin{itemize}
+  \item \textbf{Pairs with shared neighbours (CN\,$\geq$\,1, 28--43\% of test edges).} Here the heuristics dominate. On Cora, AA reaches 21.6 MRR for pairs with 1--2 common neighbours and 71.7 for pairs with three or more, against 7.8 and 20.9 for GAE. The reason is visible in the hard negatives themselves: 84--95\% of the hard-negative pairs have no common neighbour on Cora and CiteSeer, so a positive with even one common neighbour is ranked near the top by CN and AA. GAE, which scores pairs by the similarity of independently computed embeddings, does not exploit this signal and ranks many such positives far down.
+  \item \textbf{Pairs without shared neighbours (CN\,=\,0, 57--72\% of test edges).} The heuristics give these positives the same score (zero) as almost all hard negatives, so they are ranked at random (0.3--0.4 MRR). This is the only group where GAE and VGAE are better (e.g.\ 3.0 vs.\ 0.4 MRR for GAE on Cora), but their absolute performance is still very low.
+\end{itemize}
+This explains the pattern in Table~\ref{tab:drop}. On Cora and CiteSeer, a large share of the positives that remain rankable under hard negatives are those with shared neighbours, where the heuristics excel and GAE does not, so GAE and VGAE lose more. On PubMed, 72\% of the test edges have no common neighbour and the hard negatives share more neighbours with the source node (mean CN 0.32--0.91, against 0.06--0.26 on the other datasets), so the heuristics lose their advantage and all models degrade by a similar amount.
+
+\subsection{Failure cases}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig4_rank_scatter.pdf}
+  \caption{Rank of each true test link among its 500 hard negatives, GAE (mean over seeds) vs.\ CN; lower is better, colour = number of common neighbours. Points above the diagonal are links where CN ranks the true edge higher.}
+  \label{fig:ranks}
+\end{figure*}
+Fig.~\ref{fig:ranks} compares the rank of every test link under GAE and CN. Counting a link as a success if it is ranked in the top 10 and as a failure if it is ranked below 100: GAE fails where CN succeeds for at most 0.4\% of the links, GAE succeeds where CN fails for 1.9--5.7\%, and \emph{all} models fail for 20--30\% of the links. These shared failures are almost all pairs without common neighbours (88--98\%) with low-degree endpoints (median smaller degree 0--2), i.e.\ pairs with almost no structural evidence. The small set of links where GAE succeeds and CN fails consists entirely or almost entirely of CN\,=\,0 pairs, which is where node features and multi-hop structure can help.
+
+\subsection{Stability across seeds}
+Across 10 seeds, GAE never beats CN or AA in the HeaRT setting on Cora (0/10 seeds), and VGAE never does on Cora or CiteSeer. SEAL beats CN in 8/10 seeds on both datasets but AA in only 1/10 (Cora) and 0/10 (CiteSeer). SEAL is also the least stable model: its HeaRT MRR varies by 10--13\% (coefficient of variation) across seeds, and on Cora its worst and best seeds (8.5 and 12.1) lie on both sides of CN (9.8). A single-seed comparison could therefore reach the opposite conclusion for SEAL versus CN.
+
+\subsection{Can a heuristic and a GNN be combined?}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig5_fusion.pdf}
+  \caption{HeaRT MRR of the fused score $\alpha\,z(\text{GAE}) + (1-\alpha)\,z(\log(1+\text{CN}))$ as a function of $\alpha$ (mean\,$\pm$\,std over 5 seeds). Vertical lines: $\alpha$ chosen on the validation edges; the test curve is shown for illustration only.}
+  \label{fig:fusion}
+\end{figure*}
+Since GAE and CN succeed on different links, we combined them as $s = \alpha\, z(\text{GAE}) + (1-\alpha)\, z(\log(1+\text{CN}))$, where both scores are standardised with statistics from the validation candidates, and $\alpha \in \{0, 0.05, \dots, 1\}$ is chosen per seed on the validation HeaRT MRR. The fused score beats both of its parts on all three datasets (Fig.~\ref{fig:fusion}): 11.46 MRR on Cora (CN 9.78, GAE 5.70), 11.52 on CiteSeer (CN 8.42, GAE 6.96) and 3.28 on PubMed (CN 2.28, GAE 2.83). It also beats AA on CiteSeer and PubMed and comes close on Cora (11.91). The selected $\alpha$ is 0.05 for every seed: the combination is mostly CN, with a small GAE term that breaks the many ties between candidates with the same common-neighbour count.

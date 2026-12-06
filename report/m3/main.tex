@@ -1,0 +1,48 @@
+% Milestone 3 report -- Team TCM Dynamics
+% Build: latexmk -pdf main.tex   (or upload the folder to Overleaf)
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+% Placeholders: red in the PDF so nothing unfinished goes unnoticed.
+% Set \finaltrue before submitting to make any leftover \todo stop the build.
+\newif\iffinal \finaltrue
+\newcommand{\todo}[1]{\iffinal\errmessage{Unfinished: #1}\else\textcolor{red}{[TODO: #1]}\fi}
+
+\begin{document}
+
+\title{Do Graph Neural Networks Really Beat\\Counting Common Neighbours?}
+
+\author{
+\IEEEauthorblockN{Song Ma}
+\IEEEauthorblockA{Budapest University of Technology\\and Economics, Budapest, Hungary}
+\and
+\IEEEauthorblockN{\.{I}lknur Pehlivan}
+\IEEEauthorblockA{Budapest University of Technology\\and Economics, Budapest, Hungary}
+\and
+\IEEEauthorblockN{Bhuwaneshwaree Ragavan}
+\IEEEauthorblockA{Budapest University of Technology\\and Economics, Budapest, Hungary}
+}
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/method}
+\input{sections/results}
+\input{sections/analysis}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
