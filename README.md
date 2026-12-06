@@ -17,7 +17,7 @@ Group project for the Deep Learning course at BME (Budapest University of Techno
 
 Our question: **when do GNNs really win?**
 
-This repository contains **Milestone 1: Reproduce** and **Milestone 2: Improve**.
+This repository contains **Milestone 1: Reproduce**, **Milestone 2: Improve** and **Milestone 3: Contribute**. The final report is [`report/m3/TCM_Dynamics_Milestone3_Report.pdf`](report/m3/TCM_Dynamics_Milestone3_Report.pdf).
 
 ---
 
@@ -181,6 +181,54 @@ Each step is a Colab notebook (Runtime → Run all, GPU runtime) or a script run
 
 ---
 
+## Milestone 3: Contribute
+
+**Final report:** [`report/m3/TCM_Dynamics_Milestone3_Report.pdf`](report/m3/TCM_Dynamics_Milestone3_Report.pdf) (IEEE two-column, 6 pages; LaTeX source in `report/m3/`).
+
+### Research question
+
+> When shifting from standard random (easy) negatives to HeaRT's hard negatives, why does the ranking performance of node-embedding models (GAE, VGAE) drop sharply on link prediction benchmarks, whereas subgraph- and neighbourhood-based approaches (SEAL, Common Neighbors, Adamic–Adar) remain comparatively more resilient across datasets and random seeds?
+
+### What we did
+
+- **Unified results:** all Milestone 2 runs merged into one file with summary statistics (10 seeds per GNN, configurations chosen on validation only).
+- **Degradation from easy to hard negatives:** relative drop of MRR, Hits@10 and AUC per model and dataset.
+- **Per-edge error analysis:** CN, AA, GAE and VGAE re-trained (5 seeds) with every candidate score saved; test links grouped by number of common neighbours and node degree; failure cases; stability across seeds.
+- **Heuristic + GNN fusion:** `α·z(GAE) + (1−α)·z(log(1+CN))`, with α chosen per seed on the validation edges.
+
+### Main findings
+
+| Finding | Evidence |
+|---|---|
+| On Cora and CiteSeer, GAE and VGAE lose the most ranking quality | MRR drop 64–84%, vs. 53–70% for CN/AA and 50–58% for SEAL |
+| The resilience is not universal | On PubMed all models lose about 80% of their MRR; by AUC, SEAL drops the most (11%) |
+| Heuristics win on pairs that share neighbours | Cora, 1–2 common neighbours: AA 21.6 vs. GAE 7.8 MRR; ≥3: 71.7 vs. 20.9 |
+| Pairs without shared neighbours are hard for everyone | 57–72% of test links; CN/AA rank them at random, GAE only slightly better; all models fail on 20–30% of links |
+| SEAL is unstable across seeds | Coefficient of variation 10–13%; beats CN in 8/10 seeds but AA in at most 1/10 |
+| A simple fusion beats both parts | GAE+CN: 11.46 MRR on Cora (CN 9.78, GAE 5.70), 11.52 on CiteSeer (CN 8.42, GAE 6.96), 3.28 on PubMed (CN 2.28, GAE 2.83) |
+
+All numbers: test edges, HeaRT setting, from `results/m3/analysis/`.
+
+### How to reproduce Milestone 3
+
+| Step | Notebook / script | Output |
+|---|---|---|
+| Unified results and summary statistics | `notebooks/m3_member_a_experiments.ipynb` | `results/m3/unified_raw_results.csv`, `summary_statistics.csv` |
+| Per-edge scores (re-training, GPU) | `src/export_scores_m3.py` | `results/m3/per_edge_ranks.csv.gz`, `export_check.csv` |
+| Analysis tables and figures | `src/analysis_m3.py`, `m3_b_analysis.ipynb` | `results/m3/analysis/`, `results/m3/figures/` |
+| Report tables | `python report/m3/scripts/make_tables.py` | `report/m3/tables/` |
+
+The guide for the analysis is in `docs/m3_member_b_guide.md`. Everything can be reviewed without rerunning: all raw runs, analysis tables and figures are committed.
+
+### Limitations
+
+- Three small citation graphs only; one fixed split (standard deviations reflect seeds only).
+- SEAL did not finish on PubMed and is not part of the per-edge analysis or the fusion.
+- Small tuning budget; the GAE/VGAE grid fixed weight decay at 1e-4, so the untuned defaults were selected.
+- HeaRT's hard negatives are generated from heuristic scores, and 0.1–0.4% of them are held-out true edges.
+
+---
+
 ## Files in the repository
 
 ```
@@ -302,7 +350,7 @@ The notebook uses a vectorised sparse-matrix implementation, verified to give id
 
 - [x] **Milestone 1 – Reproduce:** GAE / VGAE on Cora, CiteSeer and PubMed, 10 runs each; heuristic baselines on the same splits
 - [x] **Milestone 2 – Improve:** run the SEAL example; evaluate all models on [HeaRT's](https://github.com/Juanhui28/HeaRT) hard negatives; tune every model, including the heuristics, with equal effort
-- [ ] **Milestone 3 – Contribute:** how much results change with harder test examples; whether a heuristic + GNN combination beats both; which node pairs GNNs win or lose on
+- [x] **Milestone 3 – Contribute:** how much results change with harder test examples; whether a heuristic + GNN combination beats both; which node pairs GNNs win or lose on
 
 ---
 
@@ -322,6 +370,14 @@ The notebook uses a vectorised sparse-matrix implementation, verified to give id
 | İlknur Pehlivan | SEAL on the shared HeaRT split: adaptation of the PyG example, tuning (6 configurations) and 10-seed runs (`results/m2/raw_seal.csv`) |
 | Song Ma | Tuning design for GAE and VGAE: the configuration grid (learning rate, layer sizes, epochs, weight decay) used in `src/tune_m2.py` |
 | Bhuwaneshwaree Ragavan | Shared loader, evaluator and leak check (`src/heart_data.py`, `src/evaluate.py`); baselines on the HeaRT split; tuning pipeline and runs; merge script, results table and README |
+
+**Milestone 3**
+
+| Member | Contribution |
+|---|---|
+| İlknur Pehlivan | Unified raw results, summary statistics and run log (`results/m3/`, `notebooks/m3_member_a_experiments.ipynb`) |
+| Song Ma | Per-edge error analysis, seed stability, GAE+CN fusion and figures (`src/analysis_m3.py`, `src/export_scores_m3.py`, `results/m3/analysis/`, `results/m3/figures/`) |
+| Bhuwaneshwaree Ragavan | Final IEEE report: writing, integration of all results and figures, tables (`report/m3/`) |
 
 ---
 
